@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "ubermag"
 version = "2025.06"
 description = "Meta package for Ubermag project."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 
@@ -39,7 +39,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "ubermagutil==0.64.0",
+    "ubermagutil==0.64.1",
     "discretisedfield==0.92.0",
     "ubermagtable==0.62.0",
     "micromagneticmodel==0.65.0",
@@ -49,17 +49,6 @@ dependencies = [
     "oommfc==0.66.0",
     "mag2exp==0.64.0",
     "jupyterlab>=3.0"
-]
-
-[project.optional-dependencies]
-dev = [
-    "build",
-    "invoke",
-    "nbval",
-    "pre-commit",
-    "pytest-cov",
-    "twine",
-    "tomli; python_version < '3.11'",
 ]
 
 [project.urls]
@@ -74,7 +63,6 @@ repository = "https://github.com/ubermag/ubermag"
 omit = ["ubermag/tests/*"]
 
 [tool.ruff.lint]
-ignore-init-module-imports = true  # do not remove unused imports in __init__ and warn instead
 select = [
     "B",   # flake8-bugbear
     "E",   # pycodestyle
@@ -131,3 +119,45 @@ about = """
 
 - Logging control in Ubermag packages.
 """
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[tool.pixi.dependencies]
+oommf = "*"
+
+[tool.pixi.pypi-dependencies]
+ubermag = { path = ".", editable = true }
+ubermagutil = { git = "https://github.com/ubermag/ubermagutil.git" }
+ubermagtable = { git = "https://github.com/ubermag/ubermagtable.git" }
+discretisedfield = { git = "https://github.com/ubermag/discretisedfield.git" }
+micromagneticmodel = { git = "https://github.com/ubermag/micromagneticmodel.git" }
+micromagneticdata = { git = "https://github.com/ubermag/micromagneticdata.git" }
+micromagnetictests = { git = "https://github.com/ubermag/micromagnetictests.git" }
+oommfc = { git = "https://github.com/ubermag/oommfc.git" }
+mumax3c = { git = "https://github.com/ubermag/mumax3c.git" }
+mag2exp = { git = "https://github.com/ubermag/mag2exp.git" }
+
+[tool.pixi.feature.oldest.dependencies]
+python = "3.11.*"
+
+[tool.pixi.feature.py314.dependencies]
+python = "3.14.*"
+
+[tool.pixi.feature.dev.dependencies]
+h5glance = "*"
+nbval = "*"
+pytest-cov = "*"
+pre-commit = "*"
+
+[tool.pixi.environments]
+default = ["py314", "dev"]
+oldest = ["oldest", "dev"]
+
+[tool.pixi.tasks]
+test = { depends-on = ["test-unit", "test-docs", "test-ipynb"] }
+test-unit = { cmd = 'python -c "import sys, ubermag; sys.exit(ubermag.test())"', env = { MPLBACKEND = "Agg" } }
+test-coverage = { cmd = "pytest -v --cov ubermag --cov-report xml", env = { MPLBACKEND = "Agg" } }
+test-docs = { cmd = "pytest -v --doctest-modules --ignore ubermag/tests ubermag", env = { MPLBACKEND = "Agg" } }
+test-ipynb = "pytest -v --nbval --nbval-sanitize-with nbval.cfg docs"
