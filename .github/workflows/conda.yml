@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, macos-26-intel, windows-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        environment: [py311, py312, py313, py314, py315]
     defaults:
       run:
         shell: bash
@@ -121,30 +121,23 @@ jobs:
           test_sample
         sparse-checkout-cone-mode: false
 
-    # pixi exec installs only the released conda-forge packages; it does not
-    # use the repository workspace, which would install the local checkout.
     - name: Set up pixi
       uses: prefix-dev/setup-pixi@v0.11.3
       with:
-        run-install: false
+        manifest-path: .github/conda/pixi.toml
+        environments: ${{ matrix.environment }}
 
     - name: Unit tests
       run: >-
-        pixi exec -c conda-forge
-        -s "python=${{ matrix.python-version }}"
-        -s ubermag -s h5glance -s pytest -s nbval
-        -- python -c "import sys, ubermag; sys.exit(ubermag.test())"
+        pixi run --manifest-path .github/conda/pixi.toml -e ${{ matrix.environment }}
+        python -c "import sys, ubermag; sys.exit(ubermag.test())"
 
     - name: Documentation tests
       run: >-
-        pixi exec -c conda-forge
-        -s "python=${{ matrix.python-version }}"
-        -s ubermag -s h5glance -s pytest -s nbval
-        -- python -m pytest -v --doctest-modules --ignore ubermag/tests ubermag
+        pixi run --manifest-path .github/conda/pixi.toml -e ${{ matrix.environment }}
+        python -m pytest -v --doctest-modules --ignore ubermag/tests ubermag
 
     - name: Jupyter notebook tests
       run: >-
-        pixi exec -c conda-forge
-        -s "python=${{ matrix.python-version }}"
-        -s ubermag -s h5glance -s pytest -s nbval
-        -- python -m pytest -v --nbval --nbval-sanitize-with nbval.cfg docs
+        pixi run --manifest-path .github/conda/pixi.toml -e ${{ matrix.environment }}
+        python -m pytest -v --nbval --nbval-sanitize-with nbval.cfg docs

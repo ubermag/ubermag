@@ -1,0 +1,40 @@
+# Released conda-forge packages for the conda workflow; deliberately unlocked
+# so that each run tests the latest releases.
+[workspace]
+name = "ubermag-conda"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+# The macOS runners are newer; vtk builds for Python 3.15 need macOS 14.
+[system-requirements]
+macos = "14.0"
+
+[dependencies]
+# Floor: otherwise the solver may silently fall back to an ancient release.
+ubermag = ">=2026.12"
+h5glance = "*"
+hvplot = "*"
+pytest = "*"
+nbval = "*"
+
+[feature.py311.dependencies]
+python = "3.11.*"
+
+[feature.py312.dependencies]
+python = "3.12.*"
+
+[feature.py313.dependencies]
+python = "3.13.*"
+
+[feature.py314.dependencies]
+python = "3.14.*"
+
+[feature.py315.dependencies]
+python = "3.15.*"
+
+[environments]
+py311 = ["py311"]
+py312 = ["py312"]
+py313 = ["py313"]
+py314 = ["py314"]
+py315 = ["py315"]
