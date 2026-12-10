@@ -9,8 +9,13 @@ from .info import debug_info as debug_info
 __version__ = importlib.metadata.version(__package__)
 
 
-def test():
-    """Run all package tests.
+def test(*pytest_args: str):
+    """Run the Ubermag package tests.
+
+    Parameters
+    ----------
+    *pytest_args : str
+        Additional command-line arguments passed to pytest after the defaults.
 
     Examples
     --------
@@ -19,6 +24,10 @@ def test():
     >>> import ubermag
     ...
     >>> # ubermag.test()
+
+    2. Select tests by name.
+
+    >>> # ubermag.test("-k", "test_version")
 
     """
     return pytest.main(
@@ -38,5 +47,6 @@ def test():
             # "mumax3c",  # mumax3 is not necessarily available -> no tests
             "ubermag",
             "-l",
+            *pytest_args,
         ]
     )  # pragma: no cover
